@@ -1,0 +1,15 @@
+{
+  "name": "veriledger-mcp",
+  "version": "1.0.0",
+  "description": "Zero-indexer Model Context Protocol (MCP) server for VeriLedger on Gno.land via Tendermint2 ABCI vm/qrender & vm/qeval RPC",
+  "type": "module",
+  "main": "index.mjs",
+  "bin": {
+    "veriledger-mcp": "index.mjs"
+  },
+  "scripts": {
+    "start": "node index.mjs",
+    "test": "node test_mcp.mjs"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VeriLedger — Commit-Reveal Security Audit &amp; Bounty Escrow</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">VL</div>
+        <div>
+          <div class="brand-title">VeriLedger</div>
+          <div class="brand-sub">Commit-Reveal Security Audit &amp; Escrow Protocol</div>
+        </div>
+      </div>
+
+      <div class="rpc-bar">
+        <label class="field-inline">
+          <span>Network</span>
+          <select id="networkSelect">
+            <option value="http://127.0.0.1:26657">Local gnodev (127.0.0.1:26657)</option>
+            <option value="https://rpc.latest.testnets.gno.land:443">Onyx Testnet (onyx-1)</option>
+          </select>
+        </label>
+        <label class="field-inline pkg-field">
+          <span>Realm</span>
+          <input
+            id="pkgPathInput"
+            type="text"
+            value="gno.land/r/g19hmgm8zj0uyss4v5g98p2n9x8nu2epvldmqyp4/veriledger"
+          />
+        </label>
+        <button id="syncBtn" class="btn btn-primary" type="button">Query ABCI RPC</button>
+        <div id="rpcStatusBadge" class="status-pill status-connecting">
+          <span class="dot"></span>
+          <span id="rpcStatusText">Connecting...</span>
+        </div>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="hub" type="button">
+        <span class="tab-idx">01</span> Bounties &amp; Escrow Hub
+      </button>
+      <button class="tab" data-tab="commit" type="button">
+        <span class="tab-idx">02</span> Commit-Reveal Studio &amp; Escrow Math
+      </button>
+      <button class="tab" data-tab="mcp" type="button">
+        <span class="tab-idx">03</span> Zero-Indexer MCP &amp; Gnoweb Live
+      </button>
+    </nav>
+
+    <main class="container">
+      <!-- TAB 1: BOUNTIES & ESCROW HUB -->
+      <section id="tab-hub" class="tab-panel active">
+        <div class="kpi-grid">
+          <article class="kpi-card">
+            <div class="kpi-label">Active Escrowed Pool</div>
+            <div class="kpi-value" id="kpiEscrowed">0.000000 GNOT</div>
+            <div class="kpi-meta" id="kpiSource">Source: ABCI vm/qeval</div>
+          </article>
+          <article class="kpi-card">
+            <div class="kpi-label">Cumulative Settled</div>
+            <div class="kpi-value accent-emerald" id="kpiPaid">0.000000 GNOT</div>
+            <div class="kpi-meta">Direct banker.SendCoins settlement</div>
+          </article>
+          <article class="kpi-card">
+            <div class="kpi-label">Verified Findings</div>
+            <div class="kpi-value accent-cyan" id="kpiVerified">0</div>
+            <div class="kpi-meta" id="kpiBountiesCount">0 funded bounties</div>
+          </article>
+          <article class="kpi-card">
+            <div class="kpi-label">Protocol Fee / Chain Height</div>
+            <div class="kpi-value" id="kpiFee">250 bps (2.50%)</div>
+            <div class="kpi-meta" id="kpiHeight">Block #0 · EOA IsUserCall guarded</div>
+          </article>
+        </div>
+
+        <div class="split-grid">
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h2>On-Chain Audit Bounties</h2>
+                <p class="muted">Live state queried via <code>abci_query</code> (<code>vm/qeval</code>)</p>
+              </div>
+              <div class="filter-pills">
+                <button class="pill active" data-filter="all" type="button">All</button>
+                <button class="pill" data-filter="open" type="button">Open</button>
+                <button class="pill" data-filter="awarded" type="button">Awarded</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Audit Scope / Title</th>
+                    <th>Severity</th>
+                    <th>Escrow</th>
+                    <th>Commits / Reveals</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="bountiesTbody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <aside class="card inspector-card">
+            <div class="card-head">
+              <div>
+                <h2 id="inspectorTitle">Bounty #1 Inspector</h2>
+                <p class="muted" id="inspectorIssuer">Issuer: —</p>
+              </div>
+              <span class="sev-badge sev-critical" id="inspectorSeverity">CRITICAL</span>
+            </div>
+
+            <div class="detail-kv" id="inspectorDetails"></div>
+
+            <div class="subpanel">
+              <div class="subpanel-head">
+                <h3>Adena Wallet &amp; gnokey Action Builder</h3>
+                <select id="actionFnSelect">
+                  <option value="CreateBounty">CreateBounty (with -send)</option>
+                  <option value="CommitFinding">CommitFinding</option>
+                  <option value="RevealFinding">RevealFinding</option>
+                  <option value="ApprovePayout">ApprovePayout</option>
+                  <option value="CancelOrRefundExpired">CancelOrRefundExpired</option>
+                </select>
+              </div>
+              <pre id="actionCodeBlock" class="code-box"></pre>
+              <div class="btn-row">
+                <button id="adenaCallBtn" class="btn btn-primary" type="button">Execute via Adena</button>
+                <button id="copyCliBtn" class="btn btn-ghost" type="button">Copy gnokey CLI</button>
+              </div>
+              <div id="adenaFeedback" class="feedback-line"></div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- TAB 2: COMMIT-REVEAL STUDIO & ESCROW MATH -->
+      <section id="tab-commit" class="tab-panel">
+        <div class="two-col">
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h2>Anti-Frontrunning Commit-Reveal Generator</h2>
+                <p class="muted">Domain-separated WebCrypto SHA-256 matching <code>p/escrowmath</code></p>
+              </div>
+              <span class="tag-secure">Constant-Time Verified</span>
+            </div>
+
+            <div class="form-grid">
+              <label>
+                <span>Bounty ID</span>
+                <input id="crBountyId" type="number" min="1" value="1" />
+              </label>
+              <label>
+                <span>Researcher Address (Bech32)</span>
+                <input
+                  id="crResearcher"
+                  type="text"
+                  value="g1akeqsvhucjt8gf5yupyzjxsjd29wv8fayng37c"
+                />
+              </label>
+              <label>
+                <span>Secret Salt</span>
+                <div class="input-with-btn">
+                  <input id="crSalt" type="text" value="alpha-vault-entropy-9142" />
+                  <button id="genSaltBtn" class="btn btn-ghost" type="button">Random CSPRNG</button>
+                </div>
+              </label>
+              <label>
+                <span>Encrypted / IPFS Report URI</span>
+                <input
+                  id="crReportUri"
+                  type="text"
+                  value="ipfs://bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi"
+                />
+              </label>
+            </div>
+
+            <div class="crypto-output">
+              <div class="mono-label">Canonical Preimage (VERILEDGER_V1)</div>
+              <pre id="crPreimage" class="code-box compact"></pre>
+
+              <div class="mono-label">SHA-256 Commit Digest (64 lowercase hex)</div>
+              <pre id="crDigest" class="code-box highlight-emerald"></pre>
+            </div>
+
+            <div class="frontrun-box">
+              <div class="frontrun-head">
+                <strong>Mempool Frontrunning Resistance Check</strong>
+                <span class="pill-pass" id="frontrunBadge">BLOCKED</span>
+              </div>
+              <p class="muted" id="frontrunExplain">
+                If copycat address <code>g1dmt3sa...03xc0</code> steals your revealed salt &amp; report URI, their domain-separated SHA-256 digest differs completely and fails <code>VerifyCommitDigest</code>.
+              </p>
+              <pre id="crAttackerDigest" class="code-box compact danger-text"></pre>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h2>p/escrowmath Deterministic Payout Simulator</h2>
+                <p class="muted">Zero-dust <code>SplitBps</code> arithmetic &amp; 100-block Review Grace Window</p>
+              </div>
+              <span class="tag-cyan">Overflow-Safe int64</span>
+            </div>
+
+            <div class="form-grid">
+              <label>
+                <span>Escrow Pool (GNOT)</span>
+                <input id="simPoolGnot" type="number" min="0.1" step="0.5" value="25" />
+              </label>
+              <label>
+                <span>Protocol Fee (bps, max 1000)</span>
+                <input id="simFeeBps" type="number" min="0" max="1000" step="25" value="250" />
+              </label>
+              <label class="full-span">
+                <span>Award Share: <strong id="simAwardLabel">10000 bps (100.00%)</strong></span>
+                <input id="simAwardSlider" type="range" min="500" max="10000" step="500" value="10000" />
+              </label>
+            </div>
+
+            <div class="sim-breakdown">
+              <div class="sim-row">
+                <span>Gross Award</span>
+                <strong id="simGross">25.000000 GNOT (25000000 ugnot)</strong>
+              </div>
+              <div class="sim-row">
+                <span>Net Researcher Payout</span>
+                <strong class="accent-emerald" id="simNet">24.375000 GNOT (24375000 ugnot)</strong>
+              </div>
+              <div class="sim-row">
+                <span>Protocol Treasury Fee</span>
+                <strong class="accent-amber" id="simFee">0.625000 GNOT (625000 ugnot)</strong>
+              </div>
+              <div class="sim-row">
+                <span>Remaining Bounty Escrow</span>
+                <strong id="simRemaining">0.000000 GNOT (0 ugnot)</strong>
+              </div>
+              <div class="sim-row">
+                <span>Invariant Check (net + fee + rem == pool)</span>
+                <strong class="accent-emerald" id="simInvariant">EXACT MATCH (0 dust)</strong>
+              </div>
+            </div>
+
+            <div class="timeline-card">
+              <h3>Anti-Rug Escrow Settlement Timeline</h3>
+              <div class="timeline-steps">
+                <div class="t-step">
+                  <div class="t-dot active"></div>
+                  <div>
+                    <strong>1. Fund Escrow</strong>
+                    <div class="muted">EOA <code>IsUserCall()</code> + <code>OriginSend()</code></div>
+                  </div>
+                </div>
+                <div class="t-step">
+                  <div class="t-dot active"></div>
+                  <div>
+                    <strong>2. Commit Hash</strong>
+                    <div class="muted">Sealed prior to <code>DeadlineHeight</code></div>
+                  </div>
+                </div>
+                <div class="t-step">
+                  <div class="t-dot active"></div>
+                  <div>
+                    <strong>3. Reveal &amp; +100 Blk Grace</strong>
+                    <div class="muted">Prevents issuer refund rug-pull</div>
+                  </div>
+                </div>
+                <div class="t-step">
+                  <div class="t-dot emerald"></div>
+                  <div>
+                    <strong>4. Settle via Banker</strong>
+                    <div class="muted">Atomic GNOT payout + leaderboard</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- TAB 3: ZERO-INDEXER MCP & GNOWEB LIVE -->
+      <section id="tab-mcp" class="tab-panel">
+        <div class="two-col">
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h2>Live ABCI <code>vm/qrender</code> (Gnoweb Inspector)</h2>
+                <p class="muted">Zero-indexer direct node query via Tendermint2 JSON-RPC</p>
+              </div>
+              <div class="route-btns">
+                <button class="pill active" data-route="" type="button">/</button>
+                <button class="pill" data-route="bounty/1" type="button">bounty/1</button>
+                <button class="pill" data-route="leaderboard" type="button">leaderboard</button>
+                <button class="pill" data-route="verify" type="button">verify</button>
+              </div>
+            </div>
+            <div class="qrender-meta" id="qrenderMeta">Querying ABCI vm/qrender...</div>
+            <pre id="qrenderOutput" class="code-box tall"></pre>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h2>VeriLedger Zero-Indexer MCP Server</h2>
+                <p class="muted">5 native tools over <code>stdio</code> JSON-RPC 2.0 (<code>mcp-server/index.mjs</code>)</p>
+              </div>
+              <span class="tag-secure">MCP 2024-11-05</span>
+            </div>
+
+            <div class="mcp-tools-list">
+              <div class="mcp-tool">
+                <code>list_bounties</code>
+                <span>Fetches all funded bounties via ABCI <code>vm/qeval</code></span>
+              </div>
+              <div class="mcp-tool">
+                <code>get_bounty</code>
+                <span>Returns escrow struct + live <code>vm/qrender</code> trail</span>
+              </div>
+              <div class="mcp-tool">
+                <code>verify_commit_hash</code>
+                <span>Constant-time SHA-256 <code>VERILEDGER_V1</code> verifier</span>
+              </div>
+              <div class="mcp-tool">
+                <code>render_realm_state</code>
+                <span>Renders any route (<code>/</code>, <code>leaderboard</code>, <code>verify</code>)</span>
+              </div>
+              <div class="mcp-tool">
+                <code>get_protocol_stats</code>
+                <span>Live TVL, payouts, fee bps &amp; chain height</span>
+              </div>
+            </div>
+
+            <div class="mono-label">Claude Desktop / Cursor / Antigravity MCP Config</div>
+            <pre class="code-box compact" id="mcpConfigBlock"></pre>
+
+            <div class="mono-label">Live MCP Tool Payload Preview (<code>verify_commit_hash</code>)</div>
+            <pre class="code-box compact highlight-emerald" id="mcpPreviewOutput"></pre>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
