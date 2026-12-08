@@ -58,7 +58,7 @@ const DEMO_FALLBACK = {
 };
 
 let state = {
-  rpcUrl: "http://127.0.0.1:26657",
+  rpcUrl: "https://rpc.latest.testnets.gno.land:443",
   pkgPath: "gno.land/r/g19hmgm8zj0uyss4v5g98p2n9x8nu2epvldmqyp4/veriledger",
   liveConnected: false,
   stats: DEMO_FALLBACK.stats,

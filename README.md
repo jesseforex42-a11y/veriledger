@@ -10,6 +10,19 @@
 
 ---
 
+
+## Live On-Chain Proof on Gno.land Onyx (`onyx-1`)
+- **Live Gnoweb Realm URL (HTTP 200):** https://latest.testnets.gno.land/r/g19hmgm8zj0uyss4v5g98p2n9x8nu2epvldmqyp4/veriledger
+- **Live Leaderboard Route:** https://latest.testnets.gno.land/r/g19hmgm8zj0uyss4v5g98p2n9x8nu2epvldmqyp4/veriledger:leaderboard
+- **Deployed Pure Package (`p/escrowmath`):** Block `1703464` · Tx `R0PifZWjKO+54uL5Ku5d69NaSOAitafvcPq/5cwjMKM=`
+- **Deployed Stateful Realm (`r/veriledger`):** Block `1703466` · Tx `FjWEoDjE2x10YHInrsWOEsDzqaKVP7HW+cdL9w2qWHY=`
+- **Live E2E On-Chain Lifecycle Verified on Onyx-1:**
+  - `CreateBounty #1` (`15.0 GNOT` escrowed): Block `1703492`
+  - `CreateBounty #2` (`10.0 GNOT` escrowed): Block `1703493`
+  - `CommitFinding` (SHA-256 `35759faa...` by `g1qlj4xvlanqeuh8hp7d3mfrvr2le7xldrrv905f`): Block `1703509`
+  - `RevealFinding` (verified constant-time preimage): Block `1703510`
+  - `ApprovePayout` (`9.750000 GNOT` paid via `chain/banker` + `0.250000 GNOT` protocol fee + Researcher Reputation `50`): Block `1703511`
+
 ## Why VeriLedger Beats Existing Bounty Escrows
 Traditional on-chain bounty platforms leak vulnerability reports in the mempool, letting bots copy and frontrun a researcher's submission. **VeriLedger** solves this natively in pure **Gno**:
 1. **Reusable Pure Gno Package (`contracts/p/escrowmath`)**:
